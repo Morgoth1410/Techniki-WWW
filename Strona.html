@@ -10,10 +10,18 @@
 
         <style>
 
+            html {
+                scroll-padding-top: 56px; /* Po kliknięciu w link do sekcji menu nie zasłania początku sekcji */
+            }
+
             body {
                 font-family: "Press Start 2P", monospace; /* Czcionka. Jak nie Press Start 2P to monospace */
                 background-image: url("img/Background.png"); /* Background */
                 background-size: auto; 
+            }
+
+            #home {
+                min-height: calc(100vh - 56px); /* Pierwsza sekcja ma wysokość okna minus menu (56px), żeby menu + sekcja mieściły się w jednym ekranie */
             }
 
             .ramka { 
@@ -52,38 +60,152 @@
                 to   { offset-distance: 0%; }
             }
 
+            .species-grid {
+                display: grid; /* Tworzy grid do zarządzania */
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* min wielkość 240, mieści ile sie da, jak nie zmieści to do następnej linijki */
+                gap: 1.5rem;
+            }
+
+            .species-card {
+                position: relative; /* Karta jest punktem odniesienia dla obrazka który za chwilę dostanie position: absolute */
+                isolation: isolate; /* Tworzy osobną warstwę dzięki czemu obrazek z z-index -1 schowa się za tekstem ale nie zniknie za tłem karty */
+                background: rgba(0, 0, 0, 0.6);
+                border: 3px solid limegreen;
+                padding: 1rem;
+                transition: transform 0.3s, box-shadow 0.3s;
+            }
+
+            .species-card:hover {
+                transform: translate(-4px, -4px); 
+                box-shadow: 8px 8px 0 limegreen;   /* cień */
+                opacity: 1.0;
+                z-index: 1; /* z przodu */
+            }
+
+            .species-card img {
+                position: absolute; /* Obrazek wychodzi z normalnego układu i leży na karcie jak tło */
+                inset: 0; /* Rozciąga go do wszystkich czterech krawędzi karty */
+                width: 100%;
+                height: 100%;
+                object-fit: contain; /* Cały wąż się mieści i zachowuje proporcje */
+                opacity: 1.0; /* Na start niewidoczny */
+                z-index: 1; /* Obrazek jest przed tekstem */
+                transition: opacity 0.3s; /* Płynna zmiana przezroczystości */
+            }
+
+            .species-card:hover img {
+                opacity: 0.1; /* Po najechaniu na kartę wąż znika */
+            }
+
+            .species-card > :not(img) { /* Wszystko poza obrazkiem) */
+                opacity: 0; /* Na start tekst jest niewidoczny ale zajmuje miejsce więc karta nie zmienia wysokości */
+                transition: opacity 0.3s;
+            }
+
+            .species-card:hover > :not(img) {
+                opacity: 1; /* Po najechaniu tekst się pokazuje */
+            }
+
         </style>
     </head>
 
-    <!-- 
-         m-0 = Usuwany jest margin
-         vh-100 = Wysokość jest ustawiona na całe okno żeby potem było to wycentrowane względem wyskości
-         d-flex = włącza flexbox
-         justify-content-center = Centruje flexbox w poziomie
-         align-items-center = Centruje flexbox w pionie
-         text-center = text-align: center -->
-    <body class="m-0 vh-100 d-flex justify-content-center align-items-center text-center">
+    <body class="m-0">
 
-            <!-- Klasy Bootstrapa w ramce:
-                 position-relative = Ramka jest punktem odniesienia dla innych elementów
-                 d-inline-block = Rozmiar zależny od zawartości
-                 m-0 = margin 0
-                 bg-white bg-opacity-50 = Kolor i przezroczystość -->
-            <div class="ramka position-relative d-inline-block m-0 bg-white bg-opacity-50">
-                <h1>This is a snek site</h1>
-                <p class="text-secondary">Snek is slithering...</p>
+        <!-- nagłówek strony z menu
+             sticky-top = menu zostaje na górze podczas przewijania
+             navbar navbar-dark bg-black = ciemny motyw i czarne tło -->
+        <header class="sticky-top">
+            <nav class="navbar navbar-dark bg-black" aria-label="Main menu">
+                <!-- container = wyrównuje zawartość do środka strony -->
+                <div class="container">
+                    <a class="navbar-brand" href="#home">SNEK</a>
+                    <!-- navbar-nav = lista linków w menu. 
+                         flex-row = linki obok siebie
+                         href="#home" = link do home-->
+                    <ul class="navbar-nav flex-row gap-3">
+                        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#species">Species</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
 
-                <!-- Segmenty węża. position-absolute = Pozycja relatywna do ramki. Każdy ma zmienną i od index potrzebną do delay -->
-                <div class="seg position-absolute" style="--i: 0"></div>
-                <div class="seg position-absolute" style="--i: 1"></div>
-                <div class="seg position-absolute" style="--i: 2"></div>
-                <div class="seg position-absolute" style="--i: 3"></div>
-                <div class="seg position-absolute" style="--i: 4"></div>
-                <div class="seg position-absolute" style="--i: 5"></div>
-                <div class="seg position-absolute" style="--i: 6"></div>
-                <div class="seg position-absolute glowa" style="--i: 7"></div> <!-- Głowa z dwoma klasami -->
-            </div>
+    <main>
+        <!-- Część z kręcącym się wężem
+            d-flex = włącza flexbox
+            justify-content-center = Centruje flexbox w poziomie
+            align-items-center = Centruje flexbox w pionie
+            text-center = text-align: center -->
+            <section id="home" class="d-flex justify-content-center align-items-center text-center">
 
+                <!--
+                    position-relative = Ramka jest punktem odniesienia dla innych elementów
+                    d-inline-block = Rozmiar zależny od zawartości
+                    m-0 = margin 0 -->
+                <div class="ramka position-relative d-inline-block m-0 bg-white bg-opacity-50">
+                    <h1>This is a snek site</h1>
+                    <p class="text-secondary">Snek is slithering...</p>
+
+                    <!-- Segmenty węża. position-absolute = Pozycja relatywna do ramki. Każdy ma zmienną i od index potrzebną do delay -->
+                    <div class="seg position-absolute" style="--i: 0"></div>
+                    <div class="seg position-absolute" style="--i: 1"></div>
+                    <div class="seg position-absolute" style="--i: 2"></div>
+                    <div class="seg position-absolute" style="--i: 3"></div>
+                    <div class="seg position-absolute" style="--i: 4"></div>
+                    <div class="seg position-absolute" style="--i: 5"></div>
+                    <div class="seg position-absolute" style="--i: 6"></div>
+                    <div class="seg position-absolute glowa" style="--i: 7"></div> <!-- Głowa z dwoma klasami -->
+                </div>
+            </section>
+
+            <!-- Część ze zdjęciami 
+                 py-5 = odstęp góra dół
+                 container = wyrównuje do środka strony-->
+            <section id="species" class="bg-black bg-opacity-50 text-white py-5">
+                <div class="container">
+                    <h2>Meet the species</h2>
+                    <div class="species-grid">
+
+                        <article class="species-card">
+                            <img src="img/snek-green.svg" alt="Green pixel snake curled into an S-shaped coil" width="160" height="100">
+                            <h3>Corn snake</h3>
+                            <p>Calm and easy to keep. A popular choice for beginners.</p>
+                            <p>Colors: orange with red patches.</p>
+                        </article>
+
+                        <article class="species-card">
+                            <img src="img/snek-white.svg" alt="White pixel snake shaped like the letter S" width="160" height="100">
+                            <h3>Ball python</h3>
+                            <p>Curls into a ball when it feels threatened, hence the name.</p>
+                            <p>Colors: dark with light patches.</p>
+                        </article>
+
+                        <article class="species-card">
+                            <img src="img/snek-yellow.svg" alt="Yellow pixel snake stretched out horizontally" width="160" height="100">
+                            <h3>Boa constrictor</h3>
+                            <p>Bigger and stronger. Needs a large terrarium and an experienced keeper.</p>
+                            <p>Colors: brown with a saddle pattern.</p>
+                        </article>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Część z tekstami o wężach -->
+            <section id="about" class="bg-black bg-opacity-75 text-white py-5">
+                <div class="container">
+                    <h2 class="naglowek mb-4">About snek</h2>
+                    <p class="text-white-50">Snakes are legless reptiles that live on every continent except Antarctica. They come in all sizes, from a few centimeters to several meters.</p>
+
+                    <ul class="ps-3">
+                        <li>Snakes have no eyelids. A transparent scale protects their eyes.</li>
+                        <li>They smell with their forked tongue.</li>
+                        <li>They regularly shed their old skin.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
     </body>
-
 </html>
