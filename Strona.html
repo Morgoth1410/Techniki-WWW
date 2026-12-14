@@ -8,32 +8,60 @@
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"> 
 
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
         <style>
+
+            :root {
+                --lime: limegreen; /* Kolor węża i ramek */
+                --black: #000;
+                --panel: rgba(0, 0, 0, 0.6); /* Półprzezroczyste tło kart */
+                --lime-glow: rgba(50, 205, 50, 0.4); /* Zielona poświata dla formularza */
+            }
+
+            .naglowek {
+                color: var(--lime); /* Zielone nagłówki sekcji*/
+            }
+
+            footer {
+                border-top: 3px solid var(--lime); /* Zielona linia nad stopką */
+            }
 
             html {
                 scroll-padding-top: 56px; /* Po kliknięciu w link do sekcji menu nie zasłania początku sekcji */
             }
 
             body {
-                font-family: "Press Start 2P", monospace; /* Czcionka. Jak nie Press Start 2P to monospace */
-                background-image: url("img/Background.png"); /* Background */
+                font-family: system-ui, sans-serif;
+                background-image: url("img/Background.png");
                 background-size: auto; 
             }
+
+            h1, h2, h3, .navbar-brand {
+                font-family: "Press Start 2P", monospace; /* Jak się nie wczyta, to monospace */
+                line-height: 1.5; /* czcionka jest szeroka więc większy odstęp między wierszami */
+            }
+
+            h1 { font-size: clamp(1.1rem, 4vw, 2rem); } /* nagłówek nie jest za duży na telefonie */
+            h2 { font-size: clamp(0.95rem, 2.6vw, 1.4rem); }
+            h3 { font-size: 0.85rem; }
 
             #home {
                 min-height: calc(100vh - 56px); /* Pierwsza sekcja ma wysokość okna minus menu (56px), żeby menu + sekcja mieściły się w jednym ekranie */
             }
 
             .ramka { 
-                padding: 250px; /* Odstęp krawędzi ramki od tekstu. Bootstrap nie ma tak dużych odstępów */
+                padding: clamp(90px, 20vw, 250px); /* Odstęp zależny od szerokości okna: min 90px, max 250px, pomiędzy 20% szerokości okna */
             }
 
             .seg { /* Segmenty węża */
                 width: 20px;
                 height: 20px;
                 box-sizing: border-box; /* Segment mieści się w 20 x 20px */
-                border: 2px solid black; 
-                background: limegreen;
+                border: 2px solid var(--black); 
+                background: var(--lime);
                 offset-path: inset(15px); /* Trasa segmentu. Oddalona o 15px od body */
                 offset-rotate: 0deg; /* Nie odwraca się */
                 animation: jazda 15s linear infinite; /* Czas trwania animacji. Stała prędkość w nieskoczoność */
@@ -43,7 +71,7 @@
             .glowa { /* Głowa węża */
                 clip-path: polygon(0 0, 100% 50%, 0 100%); /* Trójkąt zamiast kwadratu. */
                 offset-rotate: reverse; /* Głowa rotuje w drugą strone ponieważ animacja jest w kierunku przeciwnym od wskazówek zegara */
-                background: black;
+                background: var(--black);
                 border: none;
             }
 
@@ -51,7 +79,7 @@
                 content: "";
                 position: absolute;
                 inset: 3px;
-                background: limegreen;
+                background: var(--lime);
                 clip-path: polygon(0 0, 100% 50%, 0 100%);
             }
 
@@ -61,69 +89,111 @@
             }
 
             .species-grid {
-                display: grid; /* Tworzy grid do zarządzania */
+                display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* min wielkość 240, mieści ile sie da, jak nie zmieści to do następnej linijki */
                 gap: 1.5rem;
             }
 
             .species-card {
-                position: relative; /* Karta jest punktem odniesienia dla obrazka który za chwilę dostanie position: absolute */
+                position: relative; /* Karta jest punktem odniesienia dla obrazka absolute */
                 isolation: isolate; /* Tworzy osobną warstwę dzięki czemu obrazek z z-index -1 schowa się za tekstem ale nie zniknie za tłem karty */
-                background: rgba(0, 0, 0, 0.6);
-                border: 3px solid limegreen;
+                background: var(--panel);
+                border: 3px solid var(--lime);
                 padding: 1rem;
                 transition: transform 0.3s, box-shadow 0.3s;
             }
 
-            .species-card:hover {
-                transform: translate(-4px, -4px); 
-                box-shadow: 8px 8px 0 limegreen;   /* cień */
-                opacity: 1.0;
-                z-index: 1; /* z przodu */
+            .species-card:hover img,
+            .species-card:focus-within img {
+                opacity: 0.1; /* Po najechaniu lub tab wąż znika */
             }
+
 
             .species-card img {
                 position: absolute; /* Obrazek wychodzi z normalnego układu i leży na karcie jak tło */
                 inset: 0; /* Rozciąga go do wszystkich czterech krawędzi karty */
                 width: 100%;
                 height: 100%;
-                object-fit: contain; /* Cały wąż się mieści i zachowuje proporcje */
-                opacity: 1.0; /* Na start niewidoczny */
-                z-index: 1; /* Obrazek jest przed tekstem */
+                object-fit: contain; 
+                opacity: 1; /* Na start wąż jest w pełni widoczny */
+                z-index: -1; /* Obrazek jest za tekstem */
                 transition: opacity 0.3s; /* Płynna zmiana przezroczystości */
             }
 
-            .species-card:hover img {
-                opacity: 0.1; /* Po najechaniu na kartę wąż znika */
+            /* Ukrywanie tekstu tylko na urządzeniach z myszką*/
+            @media (hover: hover) {
+                .species-card > :not(img) { /* Wszystko poza obrazkiem */
+                    opacity: 0; /* Na start tekst jest niewidoczny ale zajmuje miejsce więc karta nie zmienia wysokości */
+                    transition: opacity 0.3s;
+                }
+
+                .species-card:hover > :not(img),
+                .species-card:focus-within > :not(img) {
+                    opacity: 1; /* Po najechaniu lub tab tekst się pokazuje */
+                }
             }
 
-            .species-card > :not(img) { /* Wszystko poza obrazkiem) */
-                opacity: 0; /* Na start tekst jest niewidoczny ale zajmuje miejsce więc karta nie zmienia wysokości */
-                transition: opacity 0.3s;
-            }
-
-            .species-card:hover > :not(img) {
-                opacity: 1; /* Po najechaniu tekst się pokazuje */
+            .species-card:focus-visible {
+                outline: 3px solid white;
+                outline-offset: 4px;
             }
 
             .btn-snek { /* Przycisk */
-                background: limegreen;
-                color: black;
-                border: 3px solid black;
+                background: var(--lime);
+                color: var(--black);
+                border: 3px solid var(--black);
                 transition: transform 0.2s, box-shadow 0.2s, background 0.2s; /* Płynne przejście po najechaniu */
             }
 
             .btn-snek:hover {
                 background: white;
-                color: black;
+                color: var(--black);
                 transform: translateY(-3px); /* Przycisk lekko się unosi */
-                box-shadow: 0 5px 0 limegreen; /* pikselowy cień jak w kartach */
+                box-shadow: 0 5px 0 var(--lime); /* pikselowy cień */
+            }
+
+            .form-control:focus {
+                border-color: var(--lime); /* Zielona ramka zamiast niebieskiej */
+                box-shadow: 0 0 0 0.25rem var(--lime-glow); /* Zielona poświata */
+            }
+
+            .nav-link:focus-visible,
+            .navbar-brand:focus-visible,
+            .btn-snek:focus-visible {
+                outline: 3px solid white;
+                outline-offset: 3px;
+                box-shadow: none; /* Bootstrap dodaje poświatę */
+            }
+
+            /* Na telefonach wąż jest mniejszy */
+            @media (max-width: 576px) {
+                .seg {
+                    width: 14px;
+                    height: 14px;
+                }
+            }
+
+            /* Urządzenia bez myszki nie mają najechania więc wąż w karcie jest tylko tłem*/
+            @media (hover: none) {
+                .species-card img {
+                    opacity: 0.2;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .seg {
+                    animation-play-state: paused; /* Wąż stoi w miejscu */
+                }
+
+                * {
+                    transition: none !important; /* Wyłącza płynne przejścia */
+                }
             }
 
         </style>
     </head>
 
-    <body class="m-0">
+   <body class="m-0">
 
         <!-- nagłówek strony z menu
              sticky-top = menu zostaje na górze podczas przewijania
@@ -136,7 +206,7 @@
                     <!-- navbar-nav = lista linków w menu. 
                          flex-row = linki obok siebie
                          href="#home" = link do home-->
-                    <ul class="navbar-nav flex-row gap-3">
+                    <ul class="navbar-nav flex-row gap-2 text-uppercase small">
                         <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
                         <li class="nav-item"><a class="nav-link" href="#species">Species</a></li>
                         <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
@@ -150,8 +220,7 @@
         <!-- Część z kręcącym się wężem
             d-flex = włącza flexbox
             justify-content-center = Centruje flexbox w poziomie
-            align-items-center = Centruje flexbox w pionie
-            text-center = text-align: center -->
+            align-items-center = Centruje flexbox w pionie -->
             <section id="home" class="d-flex justify-content-center align-items-center text-center">
 
                 <!--
@@ -162,58 +231,63 @@
                     <h1>This is a snek site</h1>
                     <p class="text-secondary">Snek is slithering...</p>
 
-                    <!-- Segmenty węża. position-absolute = Pozycja relatywna do ramki. Każdy ma zmienną i od index potrzebną do delay -->
-                    <div class="seg position-absolute" style="--i: 0"></div>
-                    <div class="seg position-absolute" style="--i: 1"></div>
-                    <div class="seg position-absolute" style="--i: 2"></div>
-                    <div class="seg position-absolute" style="--i: 3"></div>
-                    <div class="seg position-absolute" style="--i: 4"></div>
-                    <div class="seg position-absolute" style="--i: 5"></div>
-                    <div class="seg position-absolute" style="--i: 6"></div>
-                    <div class="seg position-absolute glowa" style="--i: 7"></div> <!-- Głowa z dwoma klasami -->
+                    <!-- Segmenty węża. position-absolute = Pozycja relatywna do ramki. Każdy ma zmienną i od index potrzebną do delay
+                         aria-hidden="true" = czytnik ekranu pomija ten fragment, bo wąż to tylko ozdoba -->
+                    <div aria-hidden="true">
+                        <div class="seg position-absolute" style="--i: 0"></div>
+                        <div class="seg position-absolute" style="--i: 1"></div>
+                        <div class="seg position-absolute" style="--i: 2"></div>
+                        <div class="seg position-absolute" style="--i: 3"></div>
+                        <div class="seg position-absolute" style="--i: 4"></div>
+                        <div class="seg position-absolute" style="--i: 5"></div>
+                        <div class="seg position-absolute" style="--i: 6"></div>
+                        <div class="seg position-absolute glowa" style="--i: 7"></div> <!-- Głowa z dwoma klasami -->
+                    </div>
                 </div>
             </section>
 
             <!-- Część ze zdjęciami 
                  py-5 = odstęp góra dół
-                 container = wyrównuje do środka strony-->
+                 container = wyrównuje do środka strony -->
             <section id="species" class="bg-black bg-opacity-50 text-white py-5">
                 <div class="container">
-                    <h2>Meet the species</h2>
+                    <h2 class="naglowek mb-4">Meet the species</h2>
                     <div class="species-grid">
 
-                        <article class="species-card">
+                        <article class="species-card" tabindex="0">
                             <img src="img/snek-green.svg" alt="Green pixel snake curled into an S-shaped coil" width="160" height="100">
                             <h3>Corn snake</h3>
                             <p>Calm and easy to keep. A popular choice for beginners.</p>
-                            <p>Colors: orange with red patches.</p>
+                            <p><span class="fw-bold">Colors:</span> orange with red patches.</p>
                         </article>
 
-                        <article class="species-card">
+                        <article class="species-card" tabindex="0">
                             <img src="img/snek-white.svg" alt="White pixel snake shaped like the letter S" width="160" height="100">
                             <h3>Ball python</h3>
                             <p>Curls into a ball when it feels threatened, hence the name.</p>
-                            <p>Colors: dark with light patches.</p>
+                            <p><span class="fw-bold">Colors:</span> dark with light patches.</p>
                         </article>
 
-                        <article class="species-card">
+                        <article class="species-card" tabindex="0">
                             <img src="img/snek-yellow.svg" alt="Yellow pixel snake stretched out horizontally" width="160" height="100">
                             <h3>Boa constrictor</h3>
                             <p>Bigger and stronger. Needs a large terrarium and an experienced keeper.</p>
-                            <p>Colors: brown with a saddle pattern.</p>
+                            <p><span class="fw-bold">Colors:</span> brown with a saddle pattern.</p>
                         </article>
 
                     </div>
                 </div>
             </section>
 
-            <!-- Część z tekstami o wężach -->
+            <!-- Część z tekstami o wężach
+                 lead = większy, cieńszy akapit wstępu
+                 -->
             <section id="about" class="bg-black bg-opacity-75 text-white py-5">
                 <div class="container">
                     <h2 class="naglowek mb-4">About snek</h2>
-                    <p class="text-white-50">Snakes are legless reptiles that live on every continent except Antarctica. They come in all sizes, from a few centimeters to several meters.</p>
+                    <p class="lead text-white-50">Snakes are legless reptiles that live on every continent except Antarctica. They come in all sizes, from a few centimeters to several meters.</p>
 
-                    <ul class="ps-3">
+                    <ul class="ps-3 fst-italic">
                         <li>Snakes have no eyelids. A transparent scale protects their eyes.</li>
                         <li>They smell with their forked tongue.</li>
                         <li>They regularly shed their old skin.</li>
@@ -224,7 +298,7 @@
             <!-- Część z kontaktem -->
             <section id="contact" class="bg-black bg-opacity-75 text-white py-5">
                 <div class="container">
-                    <h2 class="mb-4">Write to us</h2>
+                    <h2 class="naglowek mb-4">Write to us</h2>
                     <div class="row"> <!-- Row robi 12 kolumn col-md-8 daje formularzowi 8 z 12 kolumn a col-lg-6 połowę szerokości od dużego ekranu-->
                         <div class="col-md-8 col-lg-6"> 
                             <form action="#contact"> <!-- Żeby wracało z powrotem a nie na góre strony-->
@@ -247,5 +321,11 @@
                 </div>
             </section>
         </main>
+
+        <!-- footer = semantyczna stopka strony
+              -->
+        <footer class="bg-black text-center text-white-50 py-4">
+            <p class="mb-0">&copy; 2026 Site with snek. Web Technologies project.</p> 
+        </footer>
     </body>
 </html>
