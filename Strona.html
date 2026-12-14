@@ -106,6 +106,20 @@
                 opacity: 1; /* Po najechaniu tekst się pokazuje */
             }
 
+            .btn-snek { /* Przycisk */
+                background: limegreen;
+                color: black;
+                border: 3px solid black;
+                transition: transform 0.2s, box-shadow 0.2s, background 0.2s; /* Płynne przejście po najechaniu */
+            }
+
+            .btn-snek:hover {
+                background: white;
+                color: black;
+                transform: translateY(-3px); /* Przycisk lekko się unosi */
+                box-shadow: 0 5px 0 limegreen; /* pikselowy cień jak w kartach */
+            }
+
         </style>
     </head>
 
@@ -126,6 +140,7 @@
                         <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
                         <li class="nav-item"><a class="nav-link" href="#species">Species</a></li>
                         <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
                     </ul>
                 </div>
             </nav>
@@ -205,7 +220,32 @@
                     </ul>
                 </div>
             </section>
-
+            
+            <!-- Część z kontaktem -->
+            <section id="contact" class="bg-black bg-opacity-75 text-white py-5">
+                <div class="container">
+                    <h2 class="mb-4">Write to us</h2>
+                    <div class="row"> <!-- Row robi 12 kolumn col-md-8 daje formularzowi 8 z 12 kolumn a col-lg-6 połowę szerokości od dużego ekranu-->
+                        <div class="col-md-8 col-lg-6"> 
+                            <form action="#contact"> <!-- Żeby wracało z powrotem a nie na góre strony-->
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Name</label>
+                                    <input type="text" class="form-control" id="name" name="name" autocomplete="given-name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email address</label>
+                                    <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Message</label>
+                                    <textarea class="form-control" id="message" name="message" rows="4" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-snek">Send message</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
     </body>
 </html>
